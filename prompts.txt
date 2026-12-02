@@ -1,0 +1,72 @@
+[
+  {
+    "description": "デプロイ検証専用の架空レコード。",
+    "image": "fixtures/sample.png",
+    "tags": [
+      "sandbox",
+      "synthetic"
+    ],
+    "id": "sandbox-legacy",
+    "title": "Legacy fixture",
+    "category": "TEXT",
+    "prompt": "Synthetic legacy prompt."
+  },
+  {
+    "description": "デプロイ検証専用の架空レコード。",
+    "image": "fixtures/sample.png",
+    "tags": [
+      "sandbox",
+      "synthetic"
+    ],
+    "id": "sandbox-zeta",
+    "title": "zeta fixture",
+    "category": "TEXT",
+    "service": "zeta",
+    "prompt": "Synthetic positive text.",
+    "negativePrompt": "Synthetic negative text."
+  },
+  {
+    "description": "デプロイ検証専用の架空レコード。",
+    "image": "fixtures/sample.png",
+    "tags": [
+      "sandbox",
+      "synthetic"
+    ],
+    "id": "sandbox-pixai",
+    "title": "PixAI fixture",
+    "category": "IMAGE",
+    "service": "pixai",
+    "prompt": "An imaginary geometric garden.",
+    "generationNotes": "Seed 42 / Steps 24",
+    "generationSettingsImages": [
+      {
+        "image": "fixtures/settings.png",
+        "caption": "架空の設定スクリーンショット"
+      }
+    ]
+  },
+  {
+    "description": "デプロイ検証専用の架空レコード。",
+    "image": "fixtures/sample.png",
+    "tags": [
+      "sandbox",
+      "synthetic"
+    ],
+    "id": "sandbox-nai",
+    "title": "NAI fixture",
+    "category": "IMAGE",
+    "service": "nai",
+    "prompt": "Two fictional robots.",
+    "negativePrompt": "Synthetic UC.",
+    "characterPrompts": [
+      {
+        "name": "Robot A",
+        "prompt": "A fictional square robot."
+      },
+      {
+        "name": "",
+        "prompt": "A fictional round robot."
+      }
+    ]
+  }
+]

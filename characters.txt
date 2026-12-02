@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sandbox-character",
+    "name": "架空のロボット",
+    "en": "Fixture Robot",
+    "summary": "架空の登録データ。",
+    "image": "fixtures/sample.png",
+    "profile": "## プロフィール\n検証用の架空キャラクター。",
+    "fashion": "架空のジャケット。",
+    "spotify": "",
+    "zeta": "",
+    "gallery": [
+      "fixtures/sample.png"
+    ]
+  }
+]

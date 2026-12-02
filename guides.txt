@@ -1,0 +1,15 @@
+[
+  {
+    "id": "sandbox-guide",
+    "title": "架空の操作ガイド",
+    "en": "Fixture Guide",
+    "category": "TEST",
+    "summary": "検証用。",
+    "body": "## 手順\n- 架空データを開く",
+    "prompt": "Summarize this synthetic guide.",
+    "images": [
+      "fixtures/settings.png"
+    ],
+    "links": []
+  }
+]
