@@ -1,0 +1,10 @@
+name = "ham404-cms-sandbox-site"
+main = "./site-worker.mjs"
+compatibility_date = "2026-12-02"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./dist/site"
+binding = "ASSETS"
+run_worker_first = true

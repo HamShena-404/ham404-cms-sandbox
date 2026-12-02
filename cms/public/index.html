@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ham_404 CMS</title>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" type="module"></script>
+</head>
+<body>
+<header><h1>Ham_404 <span>CMS</span></h1><a id="preview" target="_blank" rel="noopener noreferrer" hidden>制作プレビュー ↗</a></header>
+<main>
+ <nav aria-label="コンテンツ種別" id="kinds">
+  <button type="button" data-kind="prompt">PROMPT</button>
+  <button type="button" data-kind="character">CHARACTER</button>
+  <button type="button" data-kind="guide">GUIDE</button>
+ </nav>
+ <p role="status" id="status">読み込み中…</p>
+ <div id="work" class="workspace" hidden>
+  <section id="catalog" aria-label="コンテンツ一覧">
+   <div class="row"><button id="new" class="primary">新規登録</button><button id="reload">再読み込み</button></div>
+   <label>検索<input type="search" id="search" placeholder="タイトル・タグなど"></label>
+   <label>表示<select id="filter"><option value="">すべて</option><option value="modified">未公開・変更あり</option><option value="deleted">削除予定</option></select></label>
+   <label id="category-label">カテゴリー<select id="category-filter"><option value="">すべて</option></select></label>
+   <ul id="entries"></ul>
+   <details><summary>既存データの取り込み</summary>
+    <p>取り込みは下書きに保存され、同じ ID の保存済みデータは保持されます。</p>
+    <button id="seed">本番の登録データを読み込む</button>
+    <label>JSON または TXT<input type="file" id="import" accept=".json,.txt"></label>
+   </details>
+  </section>
+  <section id="editor" aria-label="コンテンツ編集" hidden>
+   <div class="row editor-head"><button id="back">← 一覧</button><h2 id="heading"></h2></div>
+   <form id="form">
+    <div id="fields"></div>
+    <label>順番<select id="move"></select></label>
+    <button class="primary" type="submit">下書きを保存</button>
+   </form>
+   <div class="row" id="actions">
+    <button id="duplicate">複製</button><button id="delete">削除</button>
+    <button id="history">版履歴</button>
+   </div>
+   <div class="row" id="release">
+    <button id="stage">制作反映の差分</button><button id="publish">本番公開の差分</button>
+    <button id="check" hidden>実行結果を確認</button>
+   </div>
+   <p id="release-status" role="status"></p>
+  </section>
+ </div>
+</main>
+<dialog id="modal" aria-labelledby="modal-heading">
+ <h2 id="modal-heading"></h2><div id="modal-content"></div>
+ <div class="row"><button id="close-modal">閉じる</button><button id="confirm-modal" class="primary" hidden>実行</button></div>
+</dialog>
+</body></html>

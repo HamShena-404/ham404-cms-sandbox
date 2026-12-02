@@ -1,0 +1,30 @@
+name = "ham404-cms-sandbox"
+main = "worker.mjs"
+compatibility_date = "2026-12-02"
+workers_dev = true
+preview_urls = false
+keep_vars = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+GITHUB_REPOSITORY = "HamShena-404/ham404-cms-sandbox"
+PREVIEW_BRANCH = "feature/preview-environment"
+PRODUCTION_BRANCH = "main"
+ENABLE_PRODUCTION = "false"
+ENABLE_SANDBOX = "false"
+PRODUCTION_SITE = "https://hamshena-404.github.io/ham404-cms-sandbox/"
+PREVIEW_CONTROL_CHECK = "Workers Builds: ham404-cms-sandbox-control"
+PREVIEW_SITE_CHECK = "Workers Builds: ham404-cms-sandbox-site"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ham404-cms-sandbox"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "ham404-cms-sandbox-private"

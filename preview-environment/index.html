@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ham_404 | Preview</title>
+  <!-- preview-style -->
+</head>
+<body data-preview-config="<!-- preview-config -->">
+  <header class="masthead">
+    <h1>Ham_404 <span>/ PREVIEW</span></h1>
+    <a id="direct" target="_blank" rel="noopener noreferrer" hidden>別タブで開く ↗</a>
+  </header>
+  <details id="controls" open>
+    <summary>プレビュー設定</summary>
+    <div class="controls">
+      <form id="branch-form" class="group">
+        <label>表示<select id="source"><option value="production">本番サイト</option><option value="branch">制作ブランチ</option></select></label>
+        <label class="grow">GitHub ブランチ<input id="branch" type="text" maxlength="200" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <button id="refresh" type="submit">最新を取得</button>
+      </form>
+      <div class="group">
+        <label>プリセット<select id="preset">
+          <option value="1440,900">PC · 1440 × 900</option>
+          <option value="768,1024">タブレット · 768 × 1024</option>
+          <option value="390,844">iPhone · 390 × 844</option>
+          <option value="412,915">Android · 412 × 915</option>
+          <option value="custom">カスタム</option>
+        </select></label>
+        <label>幅<input id="width" class="dimension" type="number" inputmode="numeric" min="1" max="8192" value="1440"></label>
+        <label>高さ<input id="height" class="dimension" type="number" inputmode="numeric" min="1" max="8192" value="900"></label>
+        <button id="rotate" type="button">縦横切替</button>
+      </div>
+      <div class="group">
+        <button id="less" type="button" aria-label="縮小">−</button>
+        <output id="zoom" aria-live="polite">100%</output>
+        <button id="more" type="button" aria-label="拡大">+</button>
+        <button id="fit" type="button" aria-pressed="true">画面に合わせる</button>
+      </div>
+    </div>
+  </details>
+  <div class="readout">
+    <p id="revision">読み込み中…</p>
+    <p id="status" role="status"></p>
+  </div>
+  <main id="viewport" aria-label="サイトプレビュー">
+    <div id="scaled">
+      <iframe id="preview" title="Ham_404 サイトプレビュー" allow="clipboard-write; fullscreen"
+        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"
+        referrerpolicy="no-referrer"></iframe>
+    </div>
+  </main>
+  <!-- preview-script -->
+</body>
+</html>
