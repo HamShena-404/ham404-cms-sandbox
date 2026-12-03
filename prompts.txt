@@ -71,9 +71,9 @@
   },
   {
     "id": "4e227662-9d1e-4d94-aa05-14268a128b6c",
-    "title": "CMS TEST 001",
+    "title": "CMS TEST 002",
     "category": "CMS下書き保存テスト",
-    "description": "CMS下書き保存テスト",
+    "description": "CMS編集・更新テスト",
     "prompt": "1boy, black hair, white shirt",
     "image": "cms-media/1f4987372e506b06b17ca3b88e1dc242005f7f30ed763e355b591b0dff0b3b7d.webp",
     "tags": [],
