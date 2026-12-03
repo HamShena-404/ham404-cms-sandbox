@@ -3,6 +3,8 @@ main = "worker.mjs"
 compatibility_date = "2026-12-02"
 workers_dev = true
 preview_urls = false
+# Preserve runtime variables managed in the Cloudflare dashboard.
+# Secret values are managed in Cloudflare, outside this file.
 keep_vars = true
 
 [assets]
@@ -23,7 +25,7 @@ PREVIEW_SITE_CHECK = "Workers Builds: ham404-cms-sandbox-site"
 [[d1_databases]]
 binding = "DB"
 database_name = "ham404-cms-sandbox"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "cc1fc103-396f-43cb-8b9f-9b3971913611"
 
 [[r2_buckets]]
 binding = "MEDIA"
