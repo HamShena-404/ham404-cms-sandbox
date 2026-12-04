@@ -89,5 +89,16 @@
         "caption": ""
       }
     ]
+  },
+  {
+    "id": "c08ddf89-a7b7-4b04-bbf2-d953c66261e8",
+    "title": "CMS TEST 001（複製）",
+    "category": "CMS下書き保存テスト",
+    "description": "CMS下書き保存テスト",
+    "prompt": "1boy, black hair, white shirt",
+    "image": "",
+    "tags": [],
+    "service": "pixai",
+    "negativePrompt": "low quality, blurry"
   }
 ]
