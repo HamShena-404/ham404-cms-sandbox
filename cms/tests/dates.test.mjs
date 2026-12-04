@@ -47,3 +47,66 @@ for(const [kind,file,ids] of [
     assert.equal(result.updatedOn,"2026-12-10");
   });
 }
+
+test("republication plans read dates from the committed deletion's base", async t => {
+  const {makePlan}=await import("../releases.mjs");
+  const before="a".repeat(40), current="b".repeat(40), preview="c".repeat(40);
+  const entry={id:"fixture",title:"Fixture",category:"TEST",prompt:"body",
+    image:"fixtures/sample.png",publishedOn:"2026-12-04",updatedOn:"2026-12-10"};
+  let deletion={head:before}, currentRows=[], deletedRows=[entry], correction="";
+  let lookupCount=0;
+  t.mock.method(globalThis,"fetch",async input=>{
+    const url=new URL(input);
+    if(url.pathname.endsWith("/heads/main"))return Response.json({object:{sha:current}});
+    if(url.pathname.endsWith("/heads/feature/preview-environment"))return Response.json({object:{sha:preview}});
+    if(url.pathname.endsWith("/check-runs")){
+      return Response.json({check_runs:["control","site"].map(name=>({
+        name:"Workers Builds: ham404-preview-"+name,conclusion:"success",
+        app:{slug:"cloudflare-workers-and-pages"}
+      }))});
+    }
+    if(url.pathname.endsWith("/contents/fixtures/sample.png"))return Response.json({});
+    if(url.pathname.endsWith("/contents/prompts.txt")){
+      const rows=url.searchParams.get("ref")===before?deletedRows:currentRows;
+      return Response.json({encoding:"base64",content:Buffer.from(JSON.stringify(rows)).toString("base64")});
+    }
+    throw new Error("Unexpected mock URL "+url.pathname);
+  });
+  const DB={prepare(sql){return {bind(...params){return {
+    async first(){
+      if(sql.includes("SELECT payload FROM revisions"))return {payload:JSON.stringify({
+        entry:{...entry,publishedOn:"2000-01-01",updatedOn:"2000-01-01"},publishedOnOverride:correction
+      })};
+      if(sql.includes("SELECT id FROM deployments"))return {id:"proof"};
+      assert.match(sql,/d\.target='production'[\s\S]*d\.state='committed'[\s\S]*json_extract/);
+      assert.deepEqual(params,["prompt","fixture"]);
+      lookupCount++;
+      return deletion;
+    },
+    async run(){assert.match(sql,/INSERT INTO deployments/);}
+  };}};}};
+  const env={DB,GITHUB_REPOSITORY:"HamShena-404/ham404-cms-sandbox",PRODUCTION_BRANCH:"main",
+    PREVIEW_BRANCH:"feature/preview-environment",ENABLE_SANDBOX:"true"};
+  const plan=(update,target="production")=>makePlan(env,"owner","prompt","fixture",2,target,update);
+  let after=(await plan(false)).after;
+  assert.equal(after.publishedOn,entry.publishedOn);
+  assert.equal(after.updatedOn,entry.updatedOn);
+  assert.equal(after.image,entry.image);
+  after=(await plan(true)).after;
+  assert.equal(after.publishedOn,entry.publishedOn);
+  assert.equal(after.updatedOn,tokyoDay());
+  correction="2026-12-01";
+  assert.equal((await plan(false)).after.publishedOn,correction);
+  correction="";
+  assert.equal((await plan(false,"preview")).after.publishedOn,undefined);
+  currentRows=[{...entry,title:"Previous title",publishedOn:"2026-12-03"}];
+  assert.equal((await plan(false)).after.publishedOn,"2026-12-03");
+  assert.equal(lookupCount,3);
+  currentRows=[];
+  deletedRows=[];
+  await assert.rejects(plan(false),/削除前の公開版/);
+  deletion=null;
+  after=(await plan(true)).after;
+  assert.equal(after.publishedOn,tokyoDay());
+  assert.equal(after.updatedOn,undefined);
+});

@@ -1,4 +1,4 @@
-import {applySelection,assetKey,imagePath,HttpError,parseCollection,schema} from "./model.mjs";
+import {applySelection,assetKey,imagePath,HttpError,parseCollection,schema,shaPattern} from "./model.mjs";
 import {base64,hash} from "./security.mjs";
 import {repoApi,targetBranch,text64} from "./github.mjs";
 import {releaseDates,tokyoDay} from "./dates.mjs";
@@ -34,6 +34,24 @@ async function translateImages(kind,payload,github,head,bucket,includeBytes) {
   if([...images.values()].reduce((sum,x)=>sum+x.size,0)>8*1024*1024)throw new HttpError(413,"一度に反映する画像が 8 MB を超えています。");
   return {payload:{...payload,entry},images};
 }
+async function deletedPublication(db,github,kind,id,file) {
+  // A committed deletion records the exact branch head before it removed the entry.
+  const deletion=await db.prepare(`
+    SELECT d.head
+    FROM deployments d JOIN revisions r
+      ON r.kind=d.kind AND r.id=d.content_id AND r.version=d.version
+    WHERE d.kind=? AND d.content_id=? AND d.target='production'
+      AND d.state='committed' AND d.commit_sha IS NOT NULL
+      AND json_extract(r.payload,'$.deleted')=1
+    ORDER BY d.rowid DESC LIMIT 1
+  `).bind(kind,id).first();
+  if(!deletion) return undefined;
+  if(!shaPattern.test(deletion.head)) throw new HttpError(409,"削除前の公開版を確認できません。");
+  const entry=parseCollection(kind,await github.file(file,deletion.head)).find(row=>row.id===id);
+  if(!entry) throw new HttpError(409,"削除前の公開版を確認できません。");
+  return entry;
+}
+
 async function snapshot(env,kind,id,version,target,head,includeBytes=false,updateDate=true) {
   const github=repoApi(env), spec=schema(kind), branch=targetBranch(env,target);
   const revision=await env.DB.prepare("SELECT payload FROM revisions WHERE kind=? AND id=? AND version=?").bind(kind,id,version).first();
@@ -45,7 +63,11 @@ async function snapshot(env,kind,id,version,target,head,includeBytes=false,updat
   }
   const rows=parseCollection(kind,await github.file(spec.file,head));
   const translated=await translateImages(kind,JSON.parse(revision.payload),github,head,env.MEDIA,includeBytes);
-  const dated=releaseDates(translated.payload,rows.find(row=>row.id===id),target,updateDate,tokyoDay());
+  let previous=rows.find(row=>row.id===id);
+  if(!previous && target==="production" && !translated.payload.deleted) {
+    previous=await deletedPublication(env.DB,github,kind,id,spec.file);
+  }
+  const dated=releaseDates(translated.payload,previous,target,updateDate,tokyoDay());
   const updated=applySelection(rows,id,dated);
   const position=list=>list.findIndex(x=>x.id===id);
   const item=list=>list[position(list)]??null;
