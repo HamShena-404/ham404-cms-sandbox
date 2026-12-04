@@ -71,14 +71,15 @@
   },
   {
     "id": "4e227662-9d1e-4d94-aa05-14268a128b6c",
-    "title": "CMS TEST 001",
-    "category": "CMS下書き保存テスト",
+    "title": "CMS TEST 002",
+    "category": "CMS公開後の更新テスト",
     "description": "CMS下書き保存テスト",
     "prompt": "1boy, black hair, white shirt",
     "image": "",
     "tags": [],
     "service": "pixai",
     "negativePrompt": "low quality, blurry",
-    "publishedOn": "2026-12-05"
+    "publishedOn": "2026-12-05",
+    "updatedOn": "2026-12-05"
   }
 ]
