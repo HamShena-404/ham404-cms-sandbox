@@ -1,6 +1,7 @@
 import {applySelection,assetKey,imagePath,HttpError,parseCollection,schema} from "./model.mjs";
 import {base64,hash} from "./security.mjs";
 import {repoApi,targetBranch,text64} from "./github.mjs";
+import {releaseDates,tokyoDay} from "./dates.mjs";
 const enc=new TextEncoder();
 const changes=result=>result.meta.changes;
 
@@ -33,7 +34,7 @@ async function translateImages(kind,payload,github,head,bucket,includeBytes) {
   if([...images.values()].reduce((sum,x)=>sum+x.size,0)>8*1024*1024)throw new HttpError(413,"一度に反映する画像が 8 MB を超えています。");
   return {payload:{...payload,entry},images};
 }
-async function snapshot(env,kind,id,version,target,head,includeBytes=false) {
+async function snapshot(env,kind,id,version,target,head,includeBytes=false,updateDate=true) {
   const github=repoApi(env), spec=schema(kind), branch=targetBranch(env,target);
   const revision=await env.DB.prepare("SELECT payload FROM revisions WHERE kind=? AND id=? AND version=?").bind(kind,id,version).first();
   if(!revision) throw new HttpError(404,"保存した版が見つかりません。");
@@ -44,7 +45,8 @@ async function snapshot(env,kind,id,version,target,head,includeBytes=false) {
   }
   const rows=parseCollection(kind,await github.file(spec.file,head));
   const translated=await translateImages(kind,JSON.parse(revision.payload),github,head,env.MEDIA,includeBytes);
-  const updated=applySelection(rows,id,translated.payload);
+  const dated=releaseDates(translated.payload,rows.find(row=>row.id===id),target,updateDate,tokyoDay());
+  const updated=applySelection(rows,id,dated);
   const position=list=>list.findIndex(x=>x.id===id);
   const item=list=>list[position(list)]??null;
   const diff={file:spec.file,branch,head,before:item(rows),after:item(updated),
@@ -57,13 +59,13 @@ async function snapshot(env,kind,id,version,target,head,includeBytes=false) {
     ...[...translated.images].map(([path,{contents}])=>({path,contents})),
   ]:[]};
 }
-export async function makePlan(env,actor,kind,id,version,target) {
+export async function makePlan(env,actor,kind,id,version,target,updateDate=true) {
   const branch=targetBranch(env,target);
   const head=await repoApi(env).head(branch);
-  const {diff}=await snapshot(env,kind,id,version,target,head);
+  const {diff}=await snapshot(env,kind,id,version,target,head,false,updateDate);
   const planId=crypto.randomUUID(),digest=await hash(enc.encode(JSON.stringify(diff)));
   await env.DB.prepare("INSERT INTO deployments(id,actor,kind,content_id,version,target,head,plan,state) VALUES(?,?,?,?,?,?,?,?,'planned')")
-    .bind(planId,actor,kind,id,version,target,head,digest).run();
+    .bind(planId,actor,kind,id,version,target,head,JSON.stringify({digest,updateDate})).run();
   return {id:planId,...diff};
 }
 export async function execution(env,actor,id,confirm=false) {
@@ -75,8 +77,10 @@ export async function execution(env,actor,id,confirm=false) {
     targetBranch(env,row.target);
     if(Date.now()-Date.parse(row.created.replace(" ","T")+"Z")>15*60000)throw new HttpError(409,"差分確認の有効期限が切れました。");
     if(await github.head(branch)!==row.head)throw new HttpError(409,"ブランチが更新されました。差分を確認し直してください。");
-    const {diff,files}=await snapshot(env,row.kind,row.content_id,row.version,row.target,row.head,true);
-    if(await hash(enc.encode(JSON.stringify(diff)))!==row.plan)throw new HttpError(409,"差分が更新されました。確認し直してください。");
+    let plan;
+    try { plan=JSON.parse(row.plan); } catch { throw new HttpError(409,"差分を確認し直してください。"); }
+    const {diff,files}=await snapshot(env,row.kind,row.content_id,row.version,row.target,row.head,true,plan.updateDate);
+    if(await hash(enc.encode(JSON.stringify(diff)))!==plan.digest)throw new HttpError(409,"差分が更新されました。確認し直してください。");
     const claimed=await db.prepare("UPDATE deployments SET state='committing' WHERE id=? AND state='planned'").bind(id).run();
     if(!changes(claimed))throw new HttpError(409,"同じ反映操作を処理しています。");
     try {
@@ -108,5 +112,5 @@ export async function execution(env,actor,id,confirm=false) {
     if(response.ok)verified=(await response.text())===(await github.file(file,row.commit_sha));
     if(verified) await db.prepare("UPDATE deployments SET verified=1 WHERE id=?").bind(id).run();
   }
-  return {state:row.state,commit_sha:row.commit_sha,target:row.target,status,verified};
+  return {state:row.state,commit_sha:row.commit_sha,target:row.target,status,verified,created:row.created};
 }

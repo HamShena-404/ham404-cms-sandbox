@@ -1,6 +1,7 @@
 [
   {
     "id": "sandbox-guide",
+    "publishedOn": "2026-12-04",
     "title": "架空の操作ガイド",
     "en": "Fixture Guide",
     "category": "TEST",

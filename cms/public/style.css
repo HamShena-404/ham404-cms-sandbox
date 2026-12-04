@@ -28,3 +28,5 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 fieldset{min-width:0;margin:16px 0;padding:12px;border:1px solid var(--line)}
 legend{color:var(--accent);font-weight:bold}
 .prompt-row{padding:0 0 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+
+#update-date-choice:not([hidden]){flex-direction:row;align-items:center;gap:8px}#update-date{width:auto;min-height:auto}

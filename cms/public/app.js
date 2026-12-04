@@ -170,6 +170,17 @@ function promptValues(){
     generationSettingsImages:read("generationSettingsImages","image","caption").map(row=>({...row,image:row.image.trim()})),
   };
 }
+const jstTime = new Intl.DateTimeFormat("ja-JP", {
+  timeZone:"Asia/Tokyo", year:"numeric", month:"2-digit", day:"2-digit",
+  hour:"2-digit", minute:"2-digit", second:"2-digit", hourCycle:"h23"
+});
+function displayTime(value){
+  if(!value)return "";
+  const utc=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)
+    ? value.replace(" ","T")+"Z" : value;
+  const date=new Date(utc);
+  return Number.isNaN(date.valueOf())?"":jstTime.format(date)+" JST";
+}
 function open(row){
   state.record=row;
   state.operation=row?.operation??null;
@@ -177,6 +188,10 @@ function open(row){
   $("editor").hidden=false;$("work").classList.add("editing");
   $("heading").textContent=itemName(row);
   $("fields").replaceChildren();
+  $("published-on").value=row?.payload.publishedOnOverride??"";
+  $("saved-at").textContent=row?.created?"保存日時 "+displayTime(row.created):"";
+  $("update-date").checked=true;
+  $("update-date-choice").hidden=!row?.version;
   const spec=type();
   for(const [field,title] of Object.entries(spec.fields)){
     const label=element("label",title);
@@ -221,7 +236,7 @@ async function check(){
   if(!state.operation)return;
   const value=await api("/api/operation/"+state.operation);
   const message={planned:"差分確認後の実行待ち",committing:"コミットを処理中",committed:"GitHub コミット済み",unknown:"コミットの成否を確認できません",conflict:"ブランチの更新を検出しました"}[value.state];
-  const detail=[message,value.commit_sha].filter(Boolean);
+  const detail=[message,value.commit_sha,value.created?"反映受付 "+displayTime(value.created):""].filter(Boolean);
   for(const item of value.status?.items??[]) detail.push(`${item.name} ${item.result??item.status}`);
   if(value.verified){detail.push("公開データを確認済み");await list();}
   $("release-status").textContent=detail.join(" / ");
@@ -241,7 +256,7 @@ async function check(){
 async function plan(target) {
   if(state.dirty)throw new Error("先に下書きを保存してください。");
   const row=state.record;
-  const change=await api(specPath("plan",row.id),{target,version:row.version});
+  const change=await api(specPath("plan",row.id),{target,version:row.version,updateDate:$("update-date").checked});
   state.operation=change.id;$("check").hidden=false;
   const summary=element("p",`${change.branch} / ${change.file} / 順番 ${change.oldPosition||"なし"} → ${change.newPosition||"なし"}`);
   const images=element("p","追加画像 "+(change.images.join("、")||"なし"));
@@ -264,7 +279,7 @@ $("kinds").onclick=run(async e=>{
   await list();
 });
 $("form").oninput=()=>setDirty(true);
-$("form").onsubmit=run(()=>saved("save",state.record,{entry:values(),move:$("move").value}));
+$("form").onsubmit=run(()=>saved("save",state.record,{entry:values(),move:$("move").value,publishedOnOverride:$("published-on").value}));
 $("new").onclick=()=>{if(!state.busy&&safeOpen())open(null);};
 $("back").onclick=()=>{if(!state.busy&&safeOpen())returnList();};
 $("reload").onclick=run(async()=>{if(safeOpen()){returnList();await list();status("一覧を更新しました。");}});
@@ -283,7 +298,7 @@ $("history").onclick=run(async()=>{
   if(state.dirty)throw new Error("先に下書きを保存してください。");
   const record=state.record,history=await api(specPath("items",record.id));
   modal("版履歴",history.map(row=>{
-    const p=element("p"),button=element("button",`v${row.version} · ${row.created}${row.payload.deleted?" · 削除":""} を復元`);
+    const p=element("p"),button=element("button",`v${row.version} · ${displayTime(row.created)}${row.payload.deleted?" · 削除":""} を復元`);
     button.disabled=row.version===record.version;
     button.onclick=run(async()=>{await saved("restore",record,{version:row.version});$("modal").close();});
     p.append(button);return p;

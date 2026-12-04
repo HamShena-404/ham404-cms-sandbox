@@ -1,6 +1,7 @@
 [
   {
     "id": "sandbox-character",
+    "publishedOn": "2026-12-04",
     "name": "架空のロボット",
     "en": "Fixture Robot",
     "summary": "架空の登録データ。",

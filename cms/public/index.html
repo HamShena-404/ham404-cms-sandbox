@@ -31,6 +31,8 @@
    <div class="row editor-head"><button id="back">← 一覧</button><h2 id="heading"></h2></div>
    <form id="form">
     <div id="fields"></div>
+    <label>公開日の手動設定・訂正（日本時間）<input id="published-on" type="date"><small>空欄の場合は既存の公開日を維持し、初回公開時は当日を記録します。</small></label>
+    <p id="saved-at"></p>
     <label>順番<select id="move"></select></label>
     <button class="primary" type="submit">下書きを保存</button>
    </form>
@@ -38,6 +40,7 @@
     <button id="duplicate">複製</button><button id="delete">削除</button>
     <button id="history">版履歴</button>
    </div>
+   <label id="update-date-choice"><input id="update-date" type="checkbox" checked> 最終更新日を更新する</label>
    <div class="row" id="release">
     <button id="stage">制作反映の差分</button><button id="publish">本番公開の差分</button>
     <button id="check" hidden>実行結果を確認</button>

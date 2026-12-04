@@ -3,6 +3,7 @@ import {csrfToken,enforceWrite,identity,limitedBody} from "./security.mjs";
 import {upload} from "./media.mjs";
 import {repoApi} from "./github.mjs";
 import {execution,makePlan} from "./releases.mjs";
+import {dateOverride,restoreDateSettings} from "./dates.mjs";
 
 const json=(value,status=200)=>Response.json(value,{status});
 const urlID=id=>{if(!idPattern.test(id??"")) throw new HttpError(400,"ID が不正です。");return id;};
@@ -102,7 +103,7 @@ async function api(request,url,claim,env) {
   }
   schema(kind);
   const id=urlID(rawId);
-  if(action==="plan")return json(await makePlan(env,claim.sub,kind,id,version(body.version),body.target));
+  if(action==="plan")return json(await makePlan(env,claim.sub,kind,id,version(body.version),body.target,body.updateDate!==false));
   if(!["save","restore","delete"].includes(action))throw new HttpError(404,"エンドポイントが見つかりません。");
   const expected=body.expected===0?0:version(body.expected);
   const last=expected?await db.prepare("SELECT payload FROM revisions WHERE kind=? AND id=? AND version=?").bind(kind,id,expected).first():null;
@@ -112,14 +113,14 @@ async function api(request,url,claim,env) {
   if(action==="restore"){
     const row=await db.prepare("SELECT payload FROM revisions WHERE kind=? AND id=? AND version=?").bind(kind,id,version(body.version)).first();
     if(!row)throw new HttpError(404,"復元する版が見つかりません。");
-    data=decode(row.payload);
+    data=restoreDateSettings(decode(row.payload),previous);
   }else if(action==="delete"){
     if(!last)throw new HttpError(404,"削除するコンテンツが見つかりません。");
     data={...previous,deleted:true,move:null};
   }else{
     const move=body.move==null||body.move===""?null:urlID(body.move);
     if(move===id)throw new HttpError(400,"自分自身の後ろには移動できません。");
-    data={...previous,entry:normalize(kind,id,body.entry,previous.entry),deleted:false,move};
+    data={...previous,entry:normalize(kind,id,body.entry,previous.entry),deleted:false,move,publishedOnOverride:dateOverride(body.publishedOnOverride??previous.publishedOnOverride)};
   }
   return json(await transition(db,kind,id,expected,data));
 }
