@@ -4,7 +4,7 @@ compatibility_date = "2026-12-02"
 workers_dev = true
 preview_urls = false
 # Preserve runtime variables managed in the Cloudflare dashboard.
-# Secret values are managed in Cloudflare, outside this file.
+# Secret values and ENABLE_SANDBOX are managed in Cloudflare, outside this file.
 keep_vars = true
 
 [assets]
@@ -17,7 +17,6 @@ GITHUB_REPOSITORY = "HamShena-404/ham404-cms-sandbox"
 PREVIEW_BRANCH = "feature/preview-environment"
 PRODUCTION_BRANCH = "main"
 ENABLE_PRODUCTION = "false"
-ENABLE_SANDBOX = "false"
 PRODUCTION_SITE = "https://hamshena-404.github.io/ham404-cms-sandbox/"
 PREVIEW_CONTROL_CHECK = "Workers Builds: ham404-cms-sandbox-control"
 PREVIEW_SITE_CHECK = "Workers Builds: ham404-cms-sandbox-site"

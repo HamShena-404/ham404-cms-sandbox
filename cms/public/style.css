@@ -30,3 +30,5 @@ legend{color:var(--accent);font-weight:bold}
 .prompt-row{padding:0 0 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
 
 #update-date-choice:not([hidden]){flex-direction:row;align-items:center;gap:8px}#update-date{width:auto;min-height:auto}
+
+.operation-error{border:1px solid currentColor;color:#ff9d9d;padding:8px 10px;overflow-wrap:anywhere}

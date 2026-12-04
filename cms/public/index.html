@@ -13,6 +13,7 @@
   <button type="button" data-kind="character">CHARACTER</button>
   <button type="button" data-kind="guide">GUIDE</button>
  </nav>
+ <p id="page-error" class="operation-error" role="alert" tabindex="-1" hidden></p>
  <p role="status" id="status">読み込み中…</p>
  <div id="work" class="workspace" hidden>
   <section id="catalog" aria-label="コンテンツ一覧">
@@ -29,6 +30,7 @@
   </section>
   <section id="editor" aria-label="コンテンツ編集" hidden>
    <div class="row editor-head"><button id="back">← 一覧</button><h2 id="heading"></h2></div>
+   <p id="editor-error" class="operation-error" role="alert" tabindex="-1" hidden></p>
    <form id="form">
     <div id="fields"></div>
     <label>公開日の手動設定・訂正（日本時間）<input id="published-on" type="date"><small>空欄の場合は既存の公開日を維持し、初回公開時は当日を記録します。</small></label>
@@ -50,7 +52,9 @@
  </div>
 </main>
 <dialog id="modal" aria-labelledby="modal-heading">
- <h2 id="modal-heading"></h2><div id="modal-content"></div>
+ <h2 id="modal-heading"></h2>
+ <p id="modal-error" class="operation-error" role="alert" tabindex="-1" hidden></p>
+ <div id="modal-content"></div>
  <div class="row"><button id="close-modal">閉じる</button><button id="confirm-modal" class="primary" hidden>実行</button></div>
 </dialog>
 </body></html>
