@@ -44,6 +44,13 @@
     <p id="revision">読み込み中…</p>
     <p id="status" role="status"></p>
   </div>
+  <section id="embed-fallback" aria-label="制作サイトの確認方法" hidden>
+    <p>埋め込みで制作サイトを確認できませんでした。別タブで認証して表示できます。</p>
+    <div class="group">
+      <a id="fallback-link" target="_blank" rel="noopener noreferrer">制作サイトを別タブで開く ↗</a>
+      <button id="retry-embed" type="button">埋め込みを再試行</button>
+    </div>
+  </section>
   <main id="viewport" aria-label="サイトプレビュー">
     <div id="scaled">
       <iframe id="preview" title="Ham_404 サイトプレビュー" allow="clipboard-write; fullscreen"

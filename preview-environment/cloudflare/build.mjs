@@ -43,7 +43,7 @@ async function buildControl(path, site, branch) {
     .replace("<!-- preview-script -->", () => `<script>${script}</script>`);
   const csp = [
     "default-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'",
-    `frame-src ${production} ${site}`, `style-src 'self' ${digest(style)}`,
+    `frame-src ${production}/ ${site}`, `style-src 'self' ${digest(style)}`,
     `script-src 'self' ${digest(script)}`, "font-src 'self'",
   ].join("; ");
   await writeFile(join(path, "index.html"), page);
@@ -100,7 +100,7 @@ try {
   await rename(temp, join(output, mode));
   if (mode === "site") {
     const report = JSON.stringify({ type: "ham404-revision", branch, sha });
-    const reporter = `if (window.parent !== window) window.parent.postMessage(${report}, ${JSON.stringify(control)});`;
+    const reporter = `if (window.parent !== window) window.parent.postMessage({...${report}, navigation: new URL(location.href).searchParams.get("preview")}, ${JSON.stringify(control)});`;
     await writeFile(join(output, "site-config.mjs"),
       `export const controlOrigin = ${JSON.stringify(control)};\nexport const reporter = ${JSON.stringify(reporter)};\n`);
   }

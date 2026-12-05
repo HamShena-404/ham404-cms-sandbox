@@ -30,3 +30,7 @@ p { margin: 0; }
 #scaled { margin-inline: auto; position: relative; overflow: hidden; outline: 1px solid #66715a; background: #131611; }
 iframe { display: block; border: 0; transform-origin: top left; background: #131611; }
 @media (max-width: 550px) { .group { width: 100%; } details, .masthead, .readout { padding-inline: .75rem; } }
+
+#scaled[hidden], #embed-fallback[hidden] { display: none; }
+#embed-fallback { margin: .5rem 1rem; padding: .8rem; border: 1px solid var(--line); overflow-wrap: anywhere; }
+#embed-fallback .group { margin-top: .65rem; align-items: center; }

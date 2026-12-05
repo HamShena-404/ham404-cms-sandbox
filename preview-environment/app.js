@@ -10,6 +10,7 @@ const viewport = byId("viewport");
 const frame = byId("preview");
 const scaled = byId("scaled");
 const direct = byId("direct");
+const fallback = byId("embed-fallback");
 const status = byId("status");
 const fit = byId("fit");
 const refresh = byId("refresh");
@@ -51,6 +52,8 @@ function setSize(w, h, custom = true) {
 function updateSource({ reload = false } = {}) {
   if (!config) return;
   clearTimeout(revisionTimer);
+  fallback.hidden = true;
+  scaled.hidden = false;
   const work = source.value === "branch" && config.site && (config.managed || snapshot);
   const url = work
     ? (config.managed ? `${config.site}/` : `${config.site}/s/${snapshot.sha}/`)
@@ -60,6 +63,7 @@ function updateSource({ reload = false } = {}) {
   const frameUrl = work && config.managed ? `${url}?preview=${++managedNavigation}` : url;
   if (reload || frame.getAttribute("src") !== frameUrl) frame.src = frameUrl;
   direct.href = url;
+  byId("fallback-link").href = url;
   direct.hidden = false;
   if (!work) {
     byId("revision").textContent = "本番サイト / GitHub Pages";
@@ -67,7 +71,8 @@ function updateSource({ reload = false } = {}) {
     byId("revision").textContent = `制作ブランチ / ${config.defaultBranch} / SHA 確認中…`;
     revisionTimer = setTimeout(() => {
       byId("revision").textContent = `制作ブランチ / ${config.defaultBranch} / SHA 未確認`;
-      status.textContent = "制作サイトを別タブで開いて認証し、戻って再読み込みしてください。";
+      scaled.hidden = true;
+      fallback.hidden = false;
     }, 8000);
   } else {
     byId("revision").textContent = `制作ブランチ / ${snapshot.branch} / ${snapshot.sha}`;
@@ -79,10 +84,19 @@ window.addEventListener("message", (event) => {
       event.origin !== config.site || event.source !== frame.contentWindow) return;
   const report = event.data;
   if (report?.type !== "ham404-revision" || report.branch !== config.defaultBranch ||
+      report.navigation !== String(managedNavigation) ||
       typeof report.sha !== "string" || !/^[0-9a-f]{40}$/.test(report.sha)) return;
   clearTimeout(revisionTimer);
+  fallback.hidden = true;
+  scaled.hidden = false;
+  draw();
   byId("revision").textContent = `制作ブランチ / ${report.branch} / ${report.sha}`;
   status.textContent = "";
+});
+
+byId("retry-embed").addEventListener("click", () => {
+  updateSource({ reload: true });
+  direct.focus();
 });
 
 preset.addEventListener("change", () => {
