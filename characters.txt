@@ -12,5 +12,20 @@
     "gallery": [
       "fixtures/sample.png"
     ]
+  },
+  {
+    "id": "6f265db7-d03f-4adc-aae6-645d51a41d28",
+    "name": "CMS TEST CHARACTER 001",
+    "en": "TEST CHARACTER 001",
+    "summary": "CMSキャラクター新規公開テスト",
+    "image": "cms-media/0b95412a9a9d9492be7b8fbff65ff7c3be30318fc0149005915604e236d097ec.png",
+    "profile": "CMSの登録・編集・公開・削除・復元機能を検証するための架空のキャラクターです。",
+    "fashion": "黒のパーカー、白のインナー、黒のカーゴパンツ。",
+    "spotify": "",
+    "zeta": "",
+    "gallery": [
+      "cms-media/1691e7afca90b8f2a283a7d4302ac2f8304a94c5ff9a4a84709ce00a57533919.png"
+    ],
+    "publishedOn": "2026-12-05"
   }
 ]
