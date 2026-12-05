@@ -11,5 +11,22 @@
       "fixtures/settings.png"
     ],
     "links": []
+  },
+  {
+    "id": "3807d13a-bce7-4bbb-908f-ab5ed8f9a88c",
+    "title": "CMS TEST GUIDE 001",
+    "en": "TEST GUIDE 001",
+    "category": "TEST",
+    "summary": "CMSガイド新規公開テスト",
+    "body": "CMSの登録・編集・公開・削除・復元機能を検証するためのテストガイドです。\n\nこの文章は改行の表示確認を兼ねています。",
+    "prompt": "1boy, black hair, white shirt, simple background",
+    "images": [
+      "cms-media/ed0f5c3d8445af328c7ff02aa7b220cd7045d0602ccf73cef5228797c140b279.png",
+      "cms-media/11b42405b16e16fd0fdf75a695d4ef38c68f160dc078d0e110d33896ab815c31.png"
+    ],
+    "links": [
+      "https://example.com/"
+    ],
+    "publishedOn": "2026-12-05"
   }
 ]
